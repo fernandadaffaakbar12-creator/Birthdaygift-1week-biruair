@@ -518,7 +518,7 @@ body {
 }
 
 /* =========================================
-   FOTO BIRTHDAY (PNG Transparan)
+   FOTO BIRTHDAY (PNG Transparan - Mengambang Santai)
 ========================================= */
 .birthday-photo {
     width: 280px;
@@ -526,16 +526,23 @@ body {
     height: auto;
     margin: 20px auto 15px auto;
     display: block;
-    filter: drop-shadow(0 0 20px rgba(255, 182, 193, 0.45));
-    animation: float-birthday-photo 4s ease-in-out infinite;
+    filter: drop-shadow(0 10px 22px rgba(255, 182, 193, 0.5));
+    animation: float-birthday-photo 5.5s ease-in-out infinite;
+    will-change: transform;
 }
 
 @keyframes float-birthday-photo {
     0%, 100% {
-        transform: translateY(0);
+        transform: translate3d(0, 0px, 0) rotate(-1.6deg) scale(1);
+    }
+    25% {
+        transform: translate3d(4px, -8px, 0) rotate(0.8deg) scale(1.015);
     }
     50% {
-        transform: translateY(-10px);
+        transform: translate3d(0, -14px, 0) rotate(1.8deg) scale(1.025);
+    }
+    75% {
+        transform: translate3d(-4px, -7px, 0) rotate(-0.6deg) scale(1.01);
     }
 }
 
@@ -602,68 +609,159 @@ body {
 }
 
 /* =========================================
-   KARTU FAVORITE (Slide 3 - Tentangmu: 2 Kartu Statis)
+   KARTU FAVORITE INTERAKTIF (Slide 3 - 3D Coverflow Deck)
 ========================================= */
 .solar-system {
     position: relative;
     width: 100%;
-    height: auto;
+    height: 365px;
     display: flex;
     justify-content: center;
     align-items: center;
+    perspective: 1100px;
     overflow: visible;
-    margin-top: 25px;
-    margin-bottom: 20px;
+    margin-top: 20px;
+    margin-bottom: 12px;
+    touch-action: pan-y;
+    user-select: none;
+    -webkit-user-select: none;
 }
 
-/* Wadah 2 Kartu Berdampingan (Tidak Berputar) */
 .orbit-track {
     position: relative;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    gap: 30px;
-    flex-wrap: wrap;
     width: 100%;
-    max-width: 560px;
+    max-width: 640px;
+    height: 100%;
     margin: 0 auto;
+    transform-style: preserve-3d;
     z-index: 1;
 }
 
-/* Desain Kartu Foto */
+/* Desain Kartu Foto Interaktif */
 .planet-card {
-    position: relative;
-    width: 220px;
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 225px;
     height: auto;
-    min-height: 310px;
-    background: rgba(255, 255, 255, 0.82);
+    min-height: 325px;
+    background: rgba(255, 255, 255, 0.86);
     backdrop-filter: blur(14px);
     -webkit-backdrop-filter: blur(14px);
     border: 1.5px solid rgba(255, 255, 255, 0.95);
-    border-radius: 16px;
-    padding: 15px;
+    border-radius: 18px;
+    padding: 14px;
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: space-between;
-    box-shadow: 0 10px 30px rgba(0, 45, 80, 0.2);
-    transition: transform 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
+    box-shadow: 0 12px 32px rgba(0, 45, 80, 0.22);
+    transform: translate3d(-50%, -50%, -220px) scale(0.68);
+    opacity: 0;
+    pointer-events: none;
+    transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1),
+                opacity 0.45s ease,
+                border-color 0.35s ease,
+                box-shadow 0.35s ease,
+                filter 0.45s ease;
     cursor: pointer;
+    overflow: hidden;
+    will-change: transform, opacity;
 }
 
-.planet-card:hover {
-    transform: translateY(-8px) scale(1.02);
-    border-color: #8c1b44;
-    box-shadow: 0 15px 35px rgba(140, 27, 68, 0.35);
+.planet-card.is-dragging {
+    transition: opacity 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.planet-card.is-active {
+    transform: translate3d(calc(-50% + var(--drag-x, 0px)), calc(-50% + var(--float-y, 0px)), 20px)
+               rotateX(var(--tilt-x, 0deg))
+               rotateY(var(--tilt-y, 0deg))
+               scale(1);
+    opacity: 1;
+    pointer-events: auto;
+    z-index: 5;
+    border-color: rgba(140, 27, 68, 0.65);
+    box-shadow: 0 18px 42px rgba(0, 45, 80, 0.28), 0 0 24px rgba(255, 182, 193, 0.45);
+    animation: activeCardFloat 4.2s ease-in-out infinite;
+}
+
+.planet-card.is-active.is-interacting {
+    animation: none;
+}
+
+@keyframes activeCardFloat {
+    0%, 100% {
+        margin-top: 0px;
+    }
+    50% {
+        margin-top: -8px;
+    }
+}
+
+.planet-card.is-prev {
+    transform: translate3d(calc(-50% - 150px + var(--drag-x, 0px) * 0.4), calc(-50% + 10px), -85px)
+               rotateY(22deg)
+               scale(0.85);
+    opacity: 0.82;
+    pointer-events: auto;
+    z-index: 3;
+    filter: brightness(0.95);
+}
+
+.planet-card.is-next {
+    transform: translate3d(calc(-50% + 150px + var(--drag-x, 0px) * 0.4), calc(-50% + 10px), -85px)
+               rotateY(-22deg)
+               scale(0.85);
+    opacity: 0.82;
+    pointer-events: auto;
+    z-index: 3;
+    filter: brightness(0.95);
+}
+
+.planet-card.is-far-prev {
+    transform: translate3d(calc(-50% - 245px), calc(-50% + 22px), -180px)
+               rotateY(32deg)
+               scale(0.72);
+    opacity: 0.42;
+    pointer-events: auto;
+    z-index: 1;
+    filter: brightness(0.9);
+}
+
+.planet-card.is-far-next {
+    transform: translate3d(calc(-50% + 245px), calc(-50% + 22px), -180px)
+               rotateY(-32deg)
+               scale(0.72);
+    opacity: 0.42;
+    pointer-events: auto;
+    z-index: 1;
+    filter: brightness(0.9);
+}
+
+.planet-card.is-prev:hover {
+    opacity: 0.96;
+    border-color: rgba(140, 27, 68, 0.45);
+}
+
+.planet-card.is-next:hover {
+    opacity: 0.96;
+    border-color: rgba(140, 27, 68, 0.45);
 }
 
 .planet-card img {
     width: 100%;
     aspect-ratio: 3 / 4;
     object-fit: cover;
-    border-radius: 10px;
-    margin-bottom: 12px;
-    border: 2px solid rgba(255, 255, 255, 0.9);
+    border-radius: 12px;
+    margin-bottom: 10px;
+    border: 2px solid rgba(255, 255, 255, 0.92);
+    pointer-events: none;
+    transition: transform 0.35s ease;
+}
+
+.planet-card.is-active:hover img {
+    transform: scale(1.025);
 }
 
 .planet-caption {
@@ -671,10 +769,171 @@ body {
     font-weight: 600;
     font-style: italic;
     color: #0b2b48;
-    line-height: 1.2;
+    line-height: 1.25;
     text-shadow: none;
     text-align: center;
     margin: 0;
+}
+
+/* Badge Interaktif di Pojok Kartu */
+.planet-badge {
+    position: absolute;
+    top: 22px;
+    right: 22px;
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: rgba(140, 27, 68, 0.88);
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+    color: #ffffff;
+    font-size: 0.7rem;
+    font-weight: 600;
+    letter-spacing: 0.3px;
+    box-shadow: 0 4px 12px rgba(140, 27, 68, 0.35);
+    pointer-events: none;
+    z-index: 3;
+    opacity: 0;
+    transform: translateY(-6px) scale(0.9);
+    transition: opacity 0.35s ease, transform 0.35s ease, background 0.35s ease;
+}
+
+.planet-card.is-active .planet-badge {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+}
+
+.planet-card.is-opened .planet-badge {
+    background: rgba(13, 110, 72, 0.88);
+    box-shadow: 0 4px 12px rgba(13, 110, 72, 0.3);
+}
+
+/* Kilau Cahaya Kaca saat Kartu Disorot */
+.planet-glare {
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    pointer-events: none;
+    background: radial-gradient(
+        circle at var(--glare-x, 50%) var(--glare-y, 30%),
+        rgba(255, 255, 255, 0.55) 0%,
+        rgba(255, 255, 255, 0.12) 38%,
+        transparent 70%
+    );
+    opacity: 0;
+    transition: opacity 0.3s ease;
+    z-index: 2;
+}
+
+.planet-card.is-active:hover .planet-glare {
+    opacity: 1;
+}
+
+/* Navigasi & Indikator Kartu Little Things */
+.little-things-controls {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 16px;
+    margin-top: 10px;
+}
+
+.lt-nav-btn {
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    border: 1.5px solid rgba(255, 255, 255, 0.95);
+    background: rgba(255, 255, 255, 0.82);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    color: #8c1b44;
+    font-size: 1.45rem;
+    font-weight: 600;
+    line-height: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    box-shadow: 0 6px 18px rgba(0, 45, 80, 0.16);
+    transition: transform 0.2s ease, background 0.2s ease, box-shadow 0.2s ease;
+}
+
+.lt-nav-btn:hover {
+    background: #8c1b44;
+    color: #ffffff;
+    transform: scale(1.08);
+    box-shadow: 0 8px 22px rgba(140, 27, 68, 0.35);
+}
+
+.lt-nav-btn:active {
+    transform: scale(0.94);
+}
+
+.lt-dots {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 7px 14px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.65);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    border: 1px solid rgba(255, 255, 255, 0.9);
+}
+
+.lt-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 999px;
+    border: none;
+    background: rgba(14, 41, 63, 0.28);
+    cursor: pointer;
+    padding: 0;
+    transition: width 0.3s ease, background 0.3s ease, transform 0.2s ease;
+}
+
+.lt-dot.active {
+    width: 24px;
+    background: #8c1b44;
+    box-shadow: 0 0 8px rgba(140, 27, 68, 0.45);
+}
+
+.lt-dot.opened:not(.active) {
+    background: rgba(140, 27, 68, 0.55);
+}
+
+.little-things-hint {
+    font-size: 0.85rem;
+    color: #8c1b44;
+    font-weight: 600;
+    text-align: center;
+    margin-top: 12px;
+    margin-bottom: 0;
+    text-shadow: 0 1px 3px rgba(255, 255, 255, 0.95), 0 0 12px rgba(255, 255, 255, 0.8);
+    transition: color 0.4s ease;
+}
+
+.little-things-hint.all-opened {
+    color: #0d603a;
+}
+
+/* Partikel Hati Muncul Saat Kartu Diketuk */
+.lt-heart-particle {
+    position: fixed;
+    pointer-events: none;
+    z-index: 9998;
+    font-size: 1.15rem;
+    animation: ltHeartPop 0.95s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@keyframes ltHeartPop {
+    0% {
+        opacity: 1;
+        transform: translate3d(0, 0, 0) scale(0.5);
+    }
+    100% {
+        opacity: 0;
+        transform: translate3d(var(--tx, 0px), var(--ty, -60px), 0) scale(1.25) rotate(var(--rot, 0deg));
+    }
 }
 
 /* =========================================
@@ -926,71 +1185,6 @@ body {
     cursor: pointer;
     touch-action: none;
     border-radius: inherit;
-}
-
-/* =========================================
-   TAMPILAN VIDEO DI BAWAH CORE MEMORIES
-========================================= */
-.video-panel {
-    display: flex;
-    justify-content: center;
-    align-items: center;
-}
-
-.video-memory-card {
-    width: 100%;
-    max-width: 340px;
-    margin: 0 auto;
-    background: rgba(255, 255, 255, 0.82);
-    backdrop-filter: blur(14px);
-    -webkit-backdrop-filter: blur(14px);
-    border: 1.5px solid rgba(255, 255, 255, 0.95);
-    border-radius: 20px;
-    padding: 16px;
-    box-shadow: 0 12px 35px rgba(0, 45, 80, 0.2);
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    transition: transform 0.3s ease, box-shadow 0.3s ease, border-color 0.3s ease;
-}
-
-.video-memory-card.is-landscape {
-    max-width: 560px;
-}
-
-.video-memory-card:hover {
-    transform: translateY(-4px);
-    border-color: #8c1b44;
-    box-shadow: 0 16px 40px rgba(140, 27, 68, 0.25);
-}
-
-.video-frame {
-    width: 100%;
-    border-radius: 14px;
-    overflow: hidden;
-    border: 2px solid rgba(255, 255, 255, 0.9);
-    background: #081c32;
-    line-height: 0;
-}
-
-.memory-video {
-    width: 100%;
-    height: auto;
-    aspect-ratio: 478 / 850;
-    display: block;
-    object-fit: contain;
-    background: #081c32;
-}
-
-.video-caption {
-    margin-top: 14px;
-    margin-bottom: 0;
-    font-size: 0.95rem;
-    line-height: 1.55;
-    font-style: italic;
-    font-weight: 500;
-    color: #0b2b48;
-    text-align: center;
 }
 
 /* =========================================
@@ -1254,36 +1448,66 @@ body {
 @media (max-width: 600px) {
 
     /* =========================================
-       PENYESUAIAN MOBILE UNTUK KARTU FAVORITE (4 KARTU)
+       PENYESUAIAN MOBILE UNTUK KARTU FAVORITE INTERAKTIF
     ========================================= */
     .solar-system {
-        height: auto;
-        margin-top: 15px;
-        margin-bottom: 10px;
+        height: 305px;
+        margin-top: 14px;
+        margin-bottom: 8px;
+        perspective: 900px;
     }
 
     .orbit-track {
         width: 100%;
-        height: auto;
-        gap: 12px;
-        flex-direction: row;
-        justify-content: center;
-        flex-wrap: wrap;
+        height: 100%;
     }
 
     .planet-card {
-        width: calc(50% - 6px);
-        max-width: 155px;
-        min-height: 220px;
-        padding: 10px;
-        border-radius: 14px;
+        width: 186px;
+        max-width: none;
+        min-height: 272px;
+        padding: 11px;
+        border-radius: 16px;
     }
 
-    .planet-card:hover {
-        transform: translateY(-4px) scale(1.02);
+    .planet-card.is-prev {
+        transform: translate3d(calc(-50% - 92px + var(--drag-x, 0px) * 0.4), calc(-50% + 10px), -75px)
+                   rotateY(20deg)
+                   scale(0.84);
+        opacity: 0.74;
+    }
+
+    .planet-card.is-next {
+        transform: translate3d(calc(-50% + 92px + var(--drag-x, 0px) * 0.4), calc(-50% + 10px), -75px)
+                   rotateY(-20deg)
+                   scale(0.84);
+        opacity: 0.74;
+    }
+
+    .planet-card.is-far-prev,
+    .planet-card.is-far-next {
+        opacity: 0;
+        pointer-events: none;
     }
 
     .planet-caption {
+        font-size: 0.84rem;
+    }
+
+    .planet-badge {
+        top: 17px;
+        right: 17px;
+        font-size: 0.65rem;
+        padding: 3px 8px;
+    }
+
+    .lt-nav-btn {
+        width: 34px;
+        height: 34px;
+        font-size: 1.3rem;
+    }
+
+    .little-things-hint {
         font-size: 0.78rem;
     }
 
@@ -1333,23 +1557,9 @@ body {
         transform: translateZ(0);
     }
 
+    /* Pertahankan animasi mengambang santai pada foto pacar di layar HP */
     .birthday-photo {
-        animation: none !important;
-    }
-
-    .video-memory-card {
-        max-width: 300px;
-        padding: 12px;
-        border-radius: 16px;
-    }
-
-    .video-memory-card.is-landscape {
-        max-width: 100%;
-    }
-
-    .video-caption {
-        font-size: 0.88rem;
-        margin-top: 12px;
+        animation: float-birthday-photo 5.5s ease-in-out infinite !important;
     }
 
     .polaroid-grid {

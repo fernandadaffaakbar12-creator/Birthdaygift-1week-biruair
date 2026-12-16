@@ -502,7 +502,7 @@
         const pinPopupClose = document.getElementById('pin-popup-close');
 
         // DEFAULT PIN: Silakan ubah angka ini jika ingin PIN lain
-        const SECRET_PIN = "0809";
+        const SECRET_PIN = "1518";
 
         let pinAttempt = 0;
         let popupTimeout = null;
@@ -750,6 +750,17 @@ document.addEventListener("DOMContentLoaded", function () {
 
                     modalIframe.src = embedUrl; // Masukkan link
 
+                    // Jeda musik latar sementara saat membuka lagu Spotify / video YouTube
+                    const bgMusic = document.getElementById('bg-music');
+                    if (bgMusic && !bgMusic.paused) {
+                        window._wasBgMusicPlayingBeforeModal = true;
+                        bgMusic.pause();
+                        const iconPlay = document.getElementById('icon-play');
+                        const iconPause = document.getElementById('icon-pause');
+                        if (iconPlay) iconPlay.style.display = 'block';
+                        if (iconPause) iconPause.style.display = 'none';
+                    }
+
                     const customCaption = this.getAttribute('data-caption');
                     const teksCaption = customCaption ? customCaption : this.querySelector('.planet-caption').innerText;
                     if (modalCaption) modalCaption.innerText = teksCaption;
@@ -798,6 +809,20 @@ function tutupModal() {
         // KUNCI PENTING: Mengosongkan src agar lagu berhenti berputar saat ditutup
         if (modalIframe) {
             modalIframe.src = "";
+        }
+    }
+
+    // Lanjutkan kembali musik latar jika sebelumnya dijeda karena embed modal
+    if (window._wasBgMusicPlayingBeforeModal) {
+        window._wasBgMusicPlayingBeforeModal = false;
+        const bgMusic = document.getElementById('bg-music');
+        if (bgMusic && bgMusic.paused) {
+            bgMusic.play().then(() => {
+                const iconPlay = document.getElementById('icon-play');
+                const iconPause = document.getElementById('icon-pause');
+                if (iconPlay) iconPlay.style.display = 'none';
+                if (iconPause) iconPause.style.display = 'block';
+            }).catch(() => {});
         }
     }
 }
@@ -1653,84 +1678,290 @@ function buatConfetti() {
 }
 
 // ==========================================
-// VIDEO CORE MEMORIES (Rasio Aspek Otomatis & Sinkronisasi Audio)
+// INTERACTIVE 3D DECK: "THE LITTLE THINGS I KNOW ABOUT YOU"
 // ==========================================
 document.addEventListener('DOMContentLoaded', () => {
-    const memoryVideo = document.getElementById('memory-video');
-    if (!memoryVideo) return;
+    const solarSystem = document.querySelector('.solar-system');
+    const orbitTrack = solarSystem ? solarSystem.querySelector('.orbit-track') : null;
+    if (!solarSystem || !orbitTrack) return;
 
-    function syncVideoAspectRatio() {
-        if (memoryVideo.videoWidth > 0 && memoryVideo.videoHeight > 0) {
-            memoryVideo.style.aspectRatio = `${memoryVideo.videoWidth} / ${memoryVideo.videoHeight}`;
-            const card = memoryVideo.closest('.video-memory-card');
-            if (card) {
-                card.classList.toggle('is-landscape', memoryVideo.videoWidth > memoryVideo.videoHeight);
-            }
+    const cards = Array.from(orbitTrack.querySelectorAll('.planet-card'));
+    const total = cards.length;
+    if (total === 0) return;
+
+    const dotsContainer = document.getElementById('lt-dots');
+    const prevBtn = document.getElementById('lt-prev');
+    const nextBtn = document.getElementById('lt-next');
+    const hintEl = document.getElementById('little-things-hint');
+
+    let activeIndex = 0;
+    const openedSet = new Set();
+
+    // Tambahkan badge interaktif & layer kilau kaca pada setiap kartu
+    cards.forEach((card) => {
+        const embed = card.getAttribute('data-embed') || '';
+        let badgeLabel = '✨ Ketuk';
+        if (embed.includes('spotify.com')) {
+            badgeLabel = '🎵 Putar';
+        } else if (embed.includes('youtube.com') || embed.includes('youtu.be')) {
+            badgeLabel = '▶️ Tonton';
         }
-    }
 
-    if (memoryVideo.readyState >= 1) {
-        syncVideoAspectRatio();
-    } else {
-        memoryVideo.addEventListener('loadedmetadata', syncVideoAspectRatio);
-    }
+        const badge = document.createElement('span');
+        badge.className = 'planet-badge';
+        badge.dataset.defaultLabel = badgeLabel;
+        badge.textContent = badgeLabel;
+        card.appendChild(badge);
 
-    let wasBgMusicPlayingBeforeVideo = false;
-    const bgMusic = document.getElementById('bg-music');
-    const iconPlay = document.getElementById('icon-play');
-    const iconPause = document.getElementById('icon-pause');
+        const glare = document.createElement('div');
+        glare.className = 'planet-glare';
+        card.appendChild(glare);
+    });
 
-    function updateMusicIcons(isPlaying) {
-        if (iconPlay) iconPlay.style.display = isPlaying ? 'none' : 'block';
-        if (iconPause) iconPause.style.display = isPlaying ? 'block' : 'none';
-    }
-
-    // Default: audio video selalu mute
-    memoryVideo.muted = true;
-    memoryVideo.defaultMuted = true;
-
-    // Video "bersuara" = sedang diputar DAN tidak di-mute
-    function isVideoAudible() {
-        return !memoryVideo.paused && !memoryVideo.ended && !memoryVideo.muted && memoryVideo.volume > 0;
-    }
-
-    function pauseBgMusicForVideo() {
-        if (bgMusic && !bgMusic.paused) {
-            wasBgMusicPlayingBeforeVideo = true;
-            bgMusic.pause();
-            updateMusicIcons(false);
-        }
-    }
-
-    function resumeBgMusicIfNeeded() {
-        if (wasBgMusicPlayingBeforeVideo && bgMusic && bgMusic.paused) {
-            wasBgMusicPlayingBeforeVideo = false;
-            bgMusic.play().then(() => {
-                updateMusicIcons(true);
-            }).catch(() => {});
-        }
-    }
-
-    function syncAudioState() {
-        if (isVideoAudible()) {
-            pauseBgMusicForVideo();
-        } else {
-            resumeBgMusicIfNeeded();
-        }
-    }
-
-    // Jika lagu website diputar manual saat video bersuara, mute video agar tidak bertabrakan
-    if (bgMusic) {
-        bgMusic.addEventListener('play', () => {
-            wasBgMusicPlayingBeforeVideo = false;
-            if (isVideoAudible()) {
-                memoryVideo.muted = true;
-            }
+    // Buat indikator titik (dots)
+    const dots = [];
+    if (dotsContainer) {
+        dotsContainer.innerHTML = '';
+        cards.forEach((_, idx) => {
+            const dot = document.createElement('button');
+            dot.type = 'button';
+            dot.className = 'lt-dot';
+            dot.setAttribute('aria-label', `Kartu ${idx + 1}`);
+            dot.addEventListener('click', () => goTo(idx));
+            dotsContainer.appendChild(dot);
+            dots.push(dot);
         });
     }
 
-    memoryVideo.addEventListener('volumechange', syncAudioState);
-    memoryVideo.addEventListener('play', syncAudioState);
-    memoryVideo.addEventListener('pause', syncAudioState);
-    memoryVideo.addEventListener('ended', syncAudioState);
+    function updateHint() {
+        if (!hintEl) return;
+        if (openedSet.size >= total) {
+            hintEl.textContent = '🤍 Semua hal favoritmu sudah dibuka! Geser untuk melihat lagi ✨';
+            hintEl.classList.add('all-opened');
+        } else if (openedSet.size > 0) {
+            hintEl.textContent = `✨ Ketuk kartu di tengah untuk membuka • ${openedSet.size}/${total} terbuka ✨`;
+        } else {
+            hintEl.textContent = `✨ Geser atau ketuk kartu untuk melihat isinya (${activeIndex + 1}/${total}) ✨`;
+        }
+    }
+
+    function updateCards() {
+        cards.forEach((card, i) => {
+            card.classList.remove('is-active', 'is-prev', 'is-next', 'is-far-prev', 'is-far-next');
+            card.style.setProperty('--tilt-x', '0deg');
+            card.style.setProperty('--tilt-y', '0deg');
+            card.style.setProperty('--drag-x', '0px');
+
+            let diff = (i - activeIndex) % total;
+            if (diff > total / 2) diff -= total;
+            if (diff < -total / 2) diff += total;
+
+            if (diff === 0) {
+                card.classList.add('is-active');
+            } else if (diff === -1) {
+                card.classList.add('is-prev');
+            } else if (diff === 1) {
+                card.classList.add('is-next');
+            } else if (diff === -2) {
+                card.classList.add('is-far-prev');
+            } else if (diff === 2) {
+                card.classList.add('is-far-next');
+            }
+        });
+
+        dots.forEach((dot, i) => {
+            dot.classList.toggle('active', i === activeIndex);
+            dot.classList.toggle('opened', openedSet.has(i));
+        });
+
+        updateHint();
+    }
+
+    function goTo(index) {
+        activeIndex = ((index % total) + total) % total;
+        updateCards();
+    }
+
+    if (prevBtn) prevBtn.addEventListener('click', () => goTo(activeIndex - 1));
+    if (nextBtn) nextBtn.addEventListener('click', () => goTo(activeIndex + 1));
+
+    // Efek partikel hati kecil saat kartu utama dibuka
+    function spawnCardHearts(clientX, clientY, card) {
+        const rect = card.getBoundingClientRect();
+        const originX = clientX || (rect.left + rect.width / 2);
+        const originY = clientY || (rect.top + rect.height / 2);
+        const symbols = ['🤍', '💖', '✨', '🌸'];
+
+        for (let i = 0; i < 7; i++) {
+            const p = document.createElement('span');
+            p.className = 'lt-heart-particle';
+            p.textContent = symbols[i % symbols.length];
+            const angle = (Math.PI * 2 * i) / 7 + (Math.random() - 0.5) * 0.4;
+            const dist = 45 + Math.random() * 45;
+            p.style.left = `${originX - 8}px`;
+            p.style.top = `${originY - 8}px`;
+            p.style.setProperty('--tx', `${Math.cos(angle) * dist}px`);
+            p.style.setProperty('--ty', `${Math.sin(angle) * dist - 25}px`);
+            p.style.setProperty('--rot', `${(Math.random() - 0.5) * 50}deg`);
+            document.body.appendChild(p);
+            setTimeout(() => p.remove(), 980);
+        }
+    }
+
+    // Efek 3D Tilt & Kilau Kaca saat kursor bergerak di atas kartu aktif
+    cards.forEach((card) => {
+        card.addEventListener('pointermove', (e) => {
+            if (e.pointerType === 'touch' || !card.classList.contains('is-active') || isPointerDown) return;
+            const rect = card.getBoundingClientRect();
+            const relX = (e.clientX - rect.left) / rect.width;
+            const relY = (e.clientY - rect.top) / rect.height;
+            const tiltY = (relX - 0.5) * 14;
+            const tiltX = (0.5 - relY) * 12;
+
+            card.classList.add('is-interacting');
+            card.style.setProperty('--tilt-x', `${tiltX.toFixed(2)}deg`);
+            card.style.setProperty('--tilt-y', `${tiltY.toFixed(2)}deg`);
+            card.style.setProperty('--glare-x', `${(relX * 100).toFixed(1)}%`);
+            card.style.setProperty('--glare-y', `${(relY * 100).toFixed(1)}%`);
+        });
+
+        card.addEventListener('pointerleave', () => {
+            card.classList.remove('is-interacting');
+            card.style.setProperty('--tilt-x', '0deg');
+            card.style.setProperty('--tilt-y', '0deg');
+        });
+    });
+
+    // Geser / Swipe (Touch & Mouse Drag)
+    let isPointerDown = false;
+    let startX = 0;
+    let startY = 0;
+    let currentDeltaX = 0;
+    let maxDragDistance = 0;
+    let isHorizontalDrag = null;
+    let suppressNextClick = false;
+
+    function setDragOffset(dx) {
+        const clamped = Math.max(-95, Math.min(95, dx));
+        cards.forEach((c) => {
+            c.classList.add('is-dragging');
+            c.style.setProperty('--drag-x', `${clamped}px`);
+        });
+    }
+
+    function clearDragOffset() {
+        cards.forEach((c) => {
+            c.classList.remove('is-dragging');
+            c.style.setProperty('--drag-x', '0px');
+        });
+    }
+
+    // Touch events (Mobile)
+    solarSystem.addEventListener('touchstart', (e) => {
+        if (e.touches.length !== 1) return;
+        isPointerDown = true;
+        startX = e.touches[0].clientX;
+        startY = e.touches[0].clientY;
+        currentDeltaX = 0;
+        maxDragDistance = 0;
+        isHorizontalDrag = null;
+    }, { passive: true });
+
+    solarSystem.addEventListener('touchmove', (e) => {
+        if (!isPointerDown || e.touches.length !== 1) return;
+        const dx = e.touches[0].clientX - startX;
+        const dy = e.touches[0].clientY - startY;
+
+        if (isHorizontalDrag === null && (Math.abs(dx) > 8 || Math.abs(dy) > 8)) {
+            isHorizontalDrag = Math.abs(dx) > Math.abs(dy);
+        }
+
+        if (isHorizontalDrag) {
+            if (e.cancelable) e.preventDefault();
+            currentDeltaX = dx;
+            maxDragDistance = Math.max(maxDragDistance, Math.abs(dx));
+            setDragOffset(dx);
+        }
+    }, { passive: false });
+
+    function finishGesture() {
+        if (!isPointerDown) return;
+        isPointerDown = false;
+        clearDragOffset();
+
+        if (maxDragDistance > 12) {
+            suppressNextClick = true;
+            setTimeout(() => { suppressNextClick = false; }, 320);
+        }
+
+        if (currentDeltaX <= -42) {
+            goTo(activeIndex + 1);
+        } else if (currentDeltaX >= 42) {
+            goTo(activeIndex - 1);
+        }
+
+        currentDeltaX = 0;
+        isHorizontalDrag = null;
+    }
+
+    solarSystem.addEventListener('touchend', finishGesture);
+    solarSystem.addEventListener('touchcancel', finishGesture);
+
+    // Mouse drag (Desktop)
+    solarSystem.addEventListener('mousedown', (e) => {
+        if (e.button !== 0) return;
+        isPointerDown = true;
+        startX = e.clientX;
+        currentDeltaX = 0;
+        maxDragDistance = 0;
+    });
+
+    window.addEventListener('mousemove', (e) => {
+        if (!isPointerDown) return;
+        const dx = e.clientX - startX;
+        if (Math.abs(dx) > 6) {
+            currentDeltaX = dx;
+            maxDragDistance = Math.max(maxDragDistance, Math.abs(dx));
+            setDragOffset(dx);
+        }
+    });
+
+    window.addEventListener('mouseup', () => {
+        if (isPointerDown) finishGesture();
+    });
+
+    // Capture Click: Kartu samping -> geser ke tengah, Kartu tengah -> efek hati + buka modal
+    orbitTrack.addEventListener('click', (e) => {
+        if (suppressNextClick) {
+            e.preventDefault();
+            e.stopPropagation();
+            suppressNextClick = false;
+            return;
+        }
+
+        const clickedCard = e.target.closest('.planet-card');
+        if (!clickedCard) return;
+
+        const clickedIdx = cards.indexOf(clickedCard);
+        if (clickedIdx === -1) return;
+
+        // Jika yang diklik kartu samping, geser kartu tersebut ke tengah dulu
+        if (clickedIdx !== activeIndex) {
+            e.preventDefault();
+            e.stopPropagation();
+            goTo(clickedIdx);
+            return;
+        }
+
+        // Jika yang diklik kartu utama di tengah: tandai terbuka & munculkan partikel hati
+        openedSet.add(clickedIdx);
+        clickedCard.classList.add('is-opened');
+        const badge = clickedCard.querySelector('.planet-badge');
+        if (badge) badge.textContent = '🤍 ' + (badge.dataset.defaultLabel || '').replace(/^[^\s]+\s*/, '');
+        if (dots[clickedIdx]) dots[clickedIdx].classList.add('opened');
+        updateHint();
+        spawnCardHearts(e.clientX, e.clientY, clickedCard);
+    }, true);
+
+    updateCards();
 });

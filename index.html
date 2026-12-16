@@ -13,7 +13,7 @@
 
 <body>
     <audio id="bg-music" loop>
-        <source src="audio/LANY - you! (Lyrics).mp3" type="audio/mpeg">
+        <source src="audio/Nadhif Basalamah - bergema sampai selamanya (Official Lyric Video).mp3" type="audio/mpeg">
     </audio>
 
     <div id="music-popup" class="music-popup">
@@ -21,9 +21,10 @@
         <img src="img/5.jpeg" alt="Album Cover" class="album-cover">
         <div class="music-info">
             <div class="song-title-marquee">
-                <span class="song-title-text">You &nbsp;&nbsp;&nbsp;&nbsp;You&nbsp;&nbsp;&nbsp;&nbsp;</span>
+                <span class="song-title-text">Bergema sampai selamanya
+                    &nbsp;&nbsp;&nbsp;&nbsp;Bergema sampai selamanya&nbsp;&nbsp;&nbsp;&nbsp;</span>
             </div>
-            <p class="artist-name">LANY</p>
+            <p class="artist-name">Nadhif Basalamah</p>
         </div>
         <button id="play-pause-btn" class="play-pause-btn" onclick="toggleMusic()">
             <!-- SVG Pause Icon -->
@@ -75,7 +76,7 @@
     <div id="pin-screen" style="display: none;">
         <div class="pin-container glass-panel">
             <h2>Enter PIN</h2>
-            <p style="margin-bottom: 2px;">passwordnya tanggal + bulan jadian kita yaa.</p>
+            <p style="margin-bottom: 2px;">passwordnya tanggal ultah aku + tanggal ultah kamu yaa.</p>
             <p style="margin-top: 0;">(gamungkin lupa dong)</p>
             <input type="password" id="pin-input" maxlength="4" placeholder="****" inputmode="numeric" pattern="[0-9]*">
         </div>
@@ -104,7 +105,7 @@
             <h1 class="aesthetic-font fade-in-text">Happy Birthday,<br>My Everything</h1>
             <p class="aesthetic-font fade-in-text"
                 style="font-size: 1.3rem; color: #1a3e5c; margin-top: -5px; margin-bottom: 10px; letter-spacing: 2px;">-
-                Noval -</p>
+                Agil -</p>
             <img src="img/foto-pacar.png" alt="Foto Pacar" class="birthday-photo fade-in-text">
             <p class="typing-text">selamat bertambah usia, cintaku. hari ini adalah tentang kamu, tentang semua kerja
                 kerasmu, tawa kamu, dan semua hal hebat yang sudah kamu lewati sampai detik ini.</p>
@@ -148,30 +149,44 @@
             <div class="solar-system">
                 <div class="orbit-track">
 
-                    <div class="planet-card item1" data-caption="Ayam Geprek">
+                    <div class="planet-card item1" data-caption="Jus Stawberry">
                         <img src="img/favorite-food.jpg" alt="Food">
                         <p class="planet-caption">Your favorite food</p>
                     </div>
 
-                    <div class="planet-card item2" data-caption="Matcha">
+                    <div class="planet-card item2" data-caption="Carbonara">
                         <img src="img/favorite-drink.jpg" alt="Drink">
                         <p class="planet-caption">Your favorite drink</p>
                     </div>
 
                     <div class="planet-card item3"
-                        data-embed="https://open.spotify.com/embed/track/0fpv8aNzuhHfD3Nssc3mwT?utm_source=generator&si=4131371ec579473c"
-                        data-caption="Argata - Romi Jahat, Nully">
+                        data-embed="https://open.spotify.com/embed/track/7lu5yyLdgRTMTnYw8yCWvM?utm_source=generator&si=db352be928ed462d"
+                        data-caption="Walking Back Home - FUR">
                         <img src="img/favorite-song.jpg" alt="Song">
                         <p class="planet-caption">Your favorite song</p>
                     </div>
 
-                    <div class="planet-card item4" data-caption="Nova Ameliaa">
+                    <div class="planet-card item4"
+                        data-embed="https://www.youtube.com/embed/6vZlL1MxrGc?si=wwUteRNlIr6hcIXJ"
+                        data-caption="Windah Basudara">
+                        <img src="img/favorite-yt.jpg" alt="YouTube Video">
+                        <p class="planet-caption">Your favorite youtube channel</p>
+                    </div>
+
+                    <div class="planet-card item5" data-caption="Baity Auha Putri">
                         <img src="img/favorite-person.jpeg" alt="Person">
                         <p class="planet-caption">Your favorite person</p>
                     </div>
 
                 </div>
             </div>
+
+            <div class="little-things-controls">
+                <button type="button" class="lt-nav-btn lt-prev" id="lt-prev" aria-label="Kartu sebelumnya">&#8249;</button>
+                <div class="lt-dots" id="lt-dots"></div>
+                <button type="button" class="lt-nav-btn lt-next" id="lt-next" aria-label="Kartu berikutnya">&#8250;</button>
+            </div>
+            <p id="little-things-hint" class="little-things-hint">✨ Geser atau ketuk kartu untuk melihat isinya ✨</p>
         </section>
 
         <section class="slide photo-panel show-on-scroll">
@@ -207,10 +222,6 @@
                     <img src="img/6.jpeg" alt="Kenangan 6">
                     <canvas class="scratch-canvas"></canvas>
                 </div>
-                <div class="scratch-card">
-                    <img src="img/7.jpeg" alt="Kenangan 7">
-                    <canvas class="scratch-canvas"></canvas>
-                </div>
             </div>
             <p id="gallery-hint" class="gallery-hint">✨ Gosok semua fotonya dulu yaa! ✨</p>
             <div id="gallery-slider" class="gallery-slider">
@@ -220,38 +231,23 @@
             </div>
         </section>
 
-        <section class="slide photo-panel video-panel show-on-scroll">
-            <div class="video-memory-card">
-                <div class="video-frame">
-                    <video id="memory-video" class="memory-video" controls playsinline muted preload="metadata">
-                        <source src="video/1.mp4#t=0.001" type="video/mp4">
-                        Browser kamu tidak mendukung pemutaran video.
-                    </video>
-                </div>
-                <p class="video-caption">
-                    Just a little clip of me singing along, making silly faces, and smiling into the camera—a small
-                    reminder that whenever things get tiring, I'll always want to stay right beside you. 🤍
-                </p>
-            </div>
-        </section>
-
         <section class="slide photo-panel show-on-scroll">
             <div class="polaroid-grid">
                 <div class="polaroid">
                     <img src="img/you.jpeg" alt="Foto Pribadi 1">
-                    <p class="caption">You</p>
+                    <p class="caption">I'ts</p>
                 </div>
                 <div class="polaroid">
                     <img src="img/are.jpeg" alt="Foto Pribadi 2">
-                    <p class="caption">Are</p>
+                    <p class="caption">My</p>
                 </div>
                 <div class="polaroid">
                     <img src="img/My.jpeg" alt="Foto Pribadi 3">
-                    <p class="caption">So</p>
+                    <p class="caption">Handsome</p>
                 </div>
                 <div class="polaroid">
                     <img src="img/Mine.jpeg" alt="Foto Pribadi 4">
-                    <p class="caption">Handsome</p>
+                    <p class="caption">Boy</p>
                 </div>
             </div>
         </section>
@@ -289,10 +285,10 @@
             </p>
 
             <hr style="border: 0; border-top: 1px solid rgba(140, 27, 68, 0.25); margin-bottom: 20px;">
-            <p style="font-size: 0.95rem; opacity: 0.85; margin-bottom: 5px; color: #1a3e5c;">Dari orang yang paling
-                bersyukur memilikimu,
+            <p style="font-size: 0.95rem; opacity: 0.85; margin-bottom: 5px; color: #1a3e5c;">From your sweetheart,
             </p>
-            <p class="sender-name aesthetic-font baby-pink-text" style="font-size: 2rem; margin-top: 5px;">Nova Ameliaa
+            <p class="sender-name aesthetic-font baby-pink-text" style="font-size: 2rem; margin-top: 5px;">Baity Auha
+                Putri
             </p>
 
             <!-- Tombol Tiup Lilin -->
@@ -316,7 +312,7 @@
                                 <div class="flame-inner"></div>
                             </div>
                             <div class="candle-number-body">
-                                <span class="candle-digit">1</span>
+                                <span class="candle-digit">2</span>
                             </div>
                         </div>
                         <!-- Angka 4 -->
@@ -325,7 +321,7 @@
                                 <div class="flame-inner"></div>
                             </div>
                             <div class="candle-number-body">
-                                <span class="candle-digit">7</span>
+                                <span class="candle-digit">1</span>
                             </div>
                         </div>
                     </div>
